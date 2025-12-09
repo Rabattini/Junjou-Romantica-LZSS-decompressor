@@ -1,0 +1,153 @@
+<Window x:Class="PS2JunjouUnpacker.MainWindow"
+        Icon="icon.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="[PS2] Junjou Romantica Koi no Doki Doki Daisakusen Unpack/LZSS decompressor - Rabatini"
+        Height="780" Width="1180"
+        MinHeight="650" MinWidth="980">
+    <DockPanel Margin="10">
+        <!-- Top bar -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="BtnOpenFile" Content="Open file" Width="110" Margin="0,0,8,0" Click="BtnOpenFile_Click"/>
+            <TextBlock x:Name="TxtFileInfo" Text="No file opened" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Status bar -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="TxtStatus" Text="Ready."/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar x:Name="Progress" Width="260" Height="16" Minimum="0" Maximum="100" Value="0"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Tabs -->
+        <TabControl x:Name="Tabs" Margin="0,10,0,0">
+            <!-- Signatures / Extraction -->
+            <TabItem Header="Signatures / Extraction">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls -->
+                    <StackPanel Orientation="Horizontal" Grid.Row="0">
+                        <Button x:Name="BtnScanSig" Content="Scan signatures" Width="140" Click="BtnScanSig_Click"/>
+                        <Button x:Name="BtnExtractSig" Content="Extract by signatures" Width="170" Margin="8,0,0,0" Click="BtnExtractSig_Click"/>
+                        <CheckBox x:Name="ChkTryLzssOnYklzSegments" Content="Try LZSS decompression on YKLZ segments"
+                                  Margin="14,0,0,0" IsChecked="True" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Split area -->
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left -->
+                        <DockPanel Grid.Column="0">
+                            <TextBlock Text="Signatures to search" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Height="120">
+                                <ItemsControl x:Name="SigItems">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding DisplayText}" IsChecked="{Binding IsEnabled, Mode=TwoWay}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <Separator Margin="0,10,0,10"/>
+
+                            <TextBlock Text="Found hits" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <DataGrid x:Name="HitsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Extended" Height="350">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Offset (hex)" Binding="{Binding OffsetHex}" Width="120"/>
+                                    <DataGridTextColumn Header="Signature" Binding="{Binding SignatureText}" Width="140"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+
+                        <!-- Spacer -->
+                        <Grid Grid.Column="1"/>
+
+                        <!-- Right -->
+                        <DockPanel Grid.Column="2">
+                            <TextBlock Text="Log" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBox x:Name="SigLog" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     IsReadOnly="True"/>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- YKLZ -->
+            <TabItem Header="YKLZ">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls -->
+                    <StackPanel Orientation="Horizontal" Grid.Row="0">
+                        <Button x:Name="BtnScanYklz" Content="Scan YKLZ" Width="110" Click="BtnScanYklz_Click"/>
+                        <Button x:Name="BtnDecSelected" Content="Decompress selected" Width="160" Margin="8,0,0,0" Click="BtnDecSelected_Click"/>
+                        <Button x:Name="BtnDecAll" Content="Decompress all" Width="130" Margin="8,0,0,0" Click="BtnDecAll_Click"/>
+                        <Button x:Name="BtnDecSingleFile" Content="Decompress single YKLZ file" Width="220" Margin="8,0,0,0" Click="BtnDecSingleFile_Click"/>
+
+                        <CheckBox x:Name="ChkLimitNext" Content="Limit chunk to next YKLZ (recommended)"
+                                  Margin="14,0,0,0" IsChecked="True" VerticalAlignment="Center"/>
+                        <CheckBox x:Name="ChkSaveRaw" Content="Also save raw chunk"
+                                  Margin="14,0,0,0" IsChecked="False" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Split area -->
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left -->
+                        <DockPanel Grid.Column="0">
+                            <TextBlock Text="Detected YKLZ entries" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <DataGrid x:Name="YklzGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                      SelectionMode="Extended">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Idx" Binding="{Binding Index}" Width="60"/>
+                                    <DataGridTextColumn Header="Offset" Binding="{Binding OffsetHex}" Width="120"/>
+                                    <DataGridTextColumn Header="Next YKLZ" Binding="{Binding NextOffsetHex}" Width="120"/>
+                                    <DataGridTextColumn Header="Chunk Len" Binding="{Binding ChunkLenText}" Width="110"/>
+                                    <DataGridTextColumn Header="Method(+6)" Binding="{Binding Method}" Width="100"/>
+                                    <DataGridTextColumn Header="Param(+7)" Binding="{Binding ParamHex}" Width="110"/>
+                                    <DataGridTextColumn Header="Shift" Binding="{Binding Shift}" Width="80"/>
+                                    <DataGridTextColumn Header="OutSize(+8)" Binding="{Binding OutSize}" Width="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+
+                        <!-- Spacer -->
+                        <Grid Grid.Column="1"/>
+
+                        <!-- Right -->
+                        <DockPanel Grid.Column="2">
+                            <TextBlock Text="Log" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBox x:Name="YklzLog" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     IsReadOnly="True"/>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
