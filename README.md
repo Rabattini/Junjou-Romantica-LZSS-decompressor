@@ -1,6 +1,4 @@
-# PS2 Junjou Romantica Unpacker / LZSS (YK LZ) - C# WPF
-
-C# WPF port of the provided Python/Tkinter tool.
+# PS2 Junjou Romantica Unpacker / LZSS (YK LZ) 
 
 ## Features
 - Open any binary file
@@ -21,5 +19,4 @@ C# WPF port of the provided Python/Tkinter tool.
 Open `PS2JunjouUnpacker.sln` and build.
 
 ## Notes
-This is a best-effort port of the original logic and naming conventions,
 including the custom LZSS routine.
